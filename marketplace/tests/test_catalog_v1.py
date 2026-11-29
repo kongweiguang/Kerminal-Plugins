@@ -274,6 +274,155 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             catalog.load_registrations(self.root)
 
+    def test_previous_baseline_preserves_historical_versions_without_rechecking_old_packages(self):
+        """已发布历史版本直接沿用已验签基线，不再用新版 SDK 重验旧包；新增版本仍走完整校验。"""
+        self.registration(
+            'repository="https://github.com/acme/notes"\n'
+            'categories=["productivity"]\n'
+            '[[versions]]\nversion="1.0.0"\ntag="v1.0.0"\n'
+            '[[versions]]\nversion="1.1.0"\ntag="v1.1.0"\n'
+        )
+        old_version = {
+            "version": "1.0.0",
+            "api": "^1.0",
+            "published_at": "2026-11-09T00:00:00Z",
+            "changelog_url": "https://github.com/acme/notes/releases/tag/v1.0.0",
+            "assets": [{
+                "platform": "any",
+                "url": "https://github.com/acme/notes/releases/download/v1.0.0/acme.notes-1.0.0-any.kplugin",
+                "sha256": "a" * 64,
+                "size": 123,
+            }],
+        }
+        previous = {
+            "schema": 1,
+            "source_id": "official",
+            "sequence": 1,
+            "plugins": [{
+                "id": "acme.notes",
+                "name": {"en": "Old Notes"},
+                "description": {"en": "Old"},
+                "publisher": "acme",
+                "permissions": [],
+                "categories": ["productivity"],
+                "icon_url": None,
+                "readme_url": "https://github.com/kongweiguang/Kerminal-Plugins/releases/download/catalog-v1-1/media-" + "0" * 64 + ".md",
+                "repository": "https://github.com/acme/notes",
+                "versions": [old_version],
+            }],
+        }
+        name = "acme.notes-1.1.0-any.kplugin"
+        manifest = {
+            "id": "acme.notes",
+            "version": "1.1.0",
+            "name": {"en": "Notes"},
+            "description": {"en": "Notes v1.1"},
+            "publisher": "acme",
+            "categories": ["productivity"],
+            "runtime": {"kind": "none"},
+            "api": "^1.1",
+            "icon": "icon.png",
+        }
+        raw = json.dumps(manifest).encode()
+        asset = self.root / name
+        icon = b"\x89PNG\r\n\x1a\nexample"
+        with tarfile.open(asset, "w:gz") as archive:
+            info = tarfile.TarInfo("kerminal-plugin.json")
+            info.size = len(raw)
+            archive.addfile(info, io.BytesIO(raw))
+            info = tarfile.TarInfo("icon.png")
+            info.size = len(icon)
+            archive.addfile(info, io.BytesIO(icon))
+
+        checked = []
+
+        def fake_run(command, **kwargs):
+            if command[:3] == ["gh", "release", "download"]:
+                self.assertEqual(command[3], "v1.1.0")
+                (Path(command[command.index("--dir") + 1]) / name).write_bytes(asset.read_bytes())
+            elif command[:2] == ["validator", "check"]:
+                checked.append(Path(command[2]).name)
+            return None
+
+        release = {"tagName": "v1.1.0", "isDraft": False, "publishedAt": "2026-11-29T00:00:00Z", "assets": [{"name": name}]}
+        with patch.object(catalog, "run_json", return_value=release), \
+             patch.object(catalog.subprocess, "run", side_effect=fake_run), \
+             patch.object(media_v1, "read_readme", return_value=("README.md", "# Notes")):
+            result = catalog.build_catalog(self.root, "validator", 2, previous=previous)
+
+        self.assertEqual(checked, [name])
+        item = result["plugins"][0]
+        self.assertEqual([v["version"] for v in item["versions"]], ["1.0.0", "1.1.0"])
+        self.assertEqual(item["versions"][0], old_version)
+        self.assertEqual(item["name"], {"en": "Notes"})
+        publication_v1.validate_update(previous, result)
+
+    def test_previous_baseline_handles_plugin_with_only_historical_versions(self):
+        """仅有历史版本的插件也能沿用身份并按摘要核对后重新镜像图标，不重跑新版 SDK 校验。"""
+        self.registration(
+            'repository="https://github.com/acme/notes"\n'
+            'categories=["productivity"]\n'
+            '[[versions]]\nversion="1.0.0"\ntag="v1.0.0"\n'
+        )
+        name = "acme.notes-1.0.0-any.kplugin"
+        manifest = {"id": "acme.notes", "version": "1.0.0", "icon": "icon.png"}
+        raw = json.dumps(manifest).encode()
+        asset = self.root / name
+        icon = b"\x89PNG\r\n\x1a\nexample"
+        with tarfile.open(asset, "w:gz") as archive:
+            info = tarfile.TarInfo("kerminal-plugin.json")
+            info.size = len(raw)
+            archive.addfile(info, io.BytesIO(raw))
+            info = tarfile.TarInfo("icon.png")
+            info.size = len(icon)
+            archive.addfile(info, io.BytesIO(icon))
+        asset_sha = catalog.hashlib.sha256(asset.read_bytes()).hexdigest()
+        previous = {
+            "schema": 1,
+            "source_id": "official",
+            "sequence": 1,
+            "plugins": [{
+                "id": "acme.notes",
+                "name": {"en": "Notes"},
+                "description": {"en": "Notes"},
+                "publisher": "acme",
+                "permissions": [],
+                "categories": ["productivity"],
+                "icon_url": "https://github.com/kongweiguang/Kerminal-Plugins/releases/download/catalog-v1-1/media-" + "1" * 64 + ".png",
+                "readme_url": "https://github.com/kongweiguang/Kerminal-Plugins/releases/download/catalog-v1-1/media-" + "0" * 64 + ".md",
+                "repository": "https://github.com/acme/notes",
+                "versions": [{
+                    "version": "1.0.0",
+                    "api": "^1.0",
+                    "published_at": "2026-11-09T00:00:00Z",
+                    "changelog_url": "https://github.com/acme/notes/releases/tag/v1.0.0",
+                    "assets": [{
+                        "platform": "any",
+                        "url": "https://github.com/acme/notes/releases/download/v1.0.0/acme.notes-1.0.0-any.kplugin",
+                        "sha256": asset_sha,
+                        "size": asset.stat().st_size,
+                    }],
+                }],
+            }],
+        }
+
+        def fake_run(command, **kwargs):
+            if command[:3] == ["gh", "release", "download"]:
+                (Path(command[command.index("--dir") + 1]) / name).write_bytes(asset.read_bytes())
+            elif command[:2] == ["validator", "check"]:
+                raise AssertionError("historical package must not be rechecked by newer validator")
+            return None
+
+        with patch.object(catalog, "run_json", side_effect=AssertionError("historical release metadata must come from baseline")), \
+             patch.object(catalog.subprocess, "run", side_effect=fake_run), \
+             patch.object(media_v1, "read_readme", return_value=("README.md", "# Notes")):
+            result = catalog.build_catalog(self.root, "validator", 2, previous=previous)
+
+        item = result["plugins"][0]
+        self.assertEqual(item["name"], {"en": "Notes"})
+        self.assertIn("/catalog-v1-2/media-", item["icon_url"])
+        publication_v1.validate_update(previous, result)
+
 
 if __name__ == "__main__":
     unittest.main()

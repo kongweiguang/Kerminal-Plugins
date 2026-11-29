@@ -95,7 +95,11 @@ jobs:
             sequence=$(python "$GITHUB_WORKSPACE/marketplace/publication_v1.py" --releases releases.json "${bootstrap_arg[@]}")
             fixed_exists=false
           fi
-          python "$GITHUB_WORKSPACE/marketplace/catalog-v1.py" --tool "$RUNNER_TEMP/tool/bin/kerminal-plugin" --sequence "$sequence" --output catalog.json --media-dir media
+          previous_arg=()
+          if [[ "$fixed_exists" == true ]]; then
+            previous_arg=(--previous previous/catalog.json)
+          fi
+          python "$GITHUB_WORKSPACE/marketplace/catalog-v1.py" --tool "$RUNNER_TEMP/tool/bin/kerminal-plugin" --sequence "$sequence" --output catalog.json --media-dir media "${previous_arg[@]}"
           if [[ "$fixed_exists" == true ]]; then
             python "$GITHUB_WORKSPACE/marketplace/publication_v1.py" --releases releases.json --fixed previous/catalog.json --candidate catalog.json
           fi

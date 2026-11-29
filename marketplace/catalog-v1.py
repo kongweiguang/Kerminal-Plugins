@@ -2,6 +2,7 @@
 """Validate marketplace registrations and build a catalog only from verified release bytes."""
 
 import argparse
+import copy
 import hashlib
 import json
 import re
@@ -91,10 +92,41 @@ def run_json(command):
     return json.loads(subprocess.run(command, check=True, capture_output=True, text=True, encoding="utf-8").stdout)
 
 
-def build_catalog(root, tool, sequence, media_dir=None):
-    """目录字段遵循宿主严格 JSON 契约，只有经过包校验的发布资产才能贡献真实摘要。"""
+def _extract_verified_icon(path, expected_sha256):
+    """在核对已发布资产 SHA-256 与基线一致后提取包内图标，不重复运行新版 SDK 协议校验。"""
+    with path.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    if digest != expected_sha256:
+        raise ValueError(f"historical asset digest mismatch: {path.name}")
+    with tarfile.open(path, "r:gz") as archive:
+        manifest = json.load(archive.extractfile("kerminal-plugin.json"))
+        icon = manifest.get("icon")
+        if not icon:
+            return None
+        member = archive.getmember(icon)
+        if not member.isfile() or member.size > 2 * 1024 * 1024:
+            raise ValueError("invalid or oversized package icon")
+        icon_bytes = archive.extractfile(member).read()
+        image_extension(icon_bytes)
+        return icon_bytes
+
+
+def build_catalog(root, tool, sequence, media_dir=None, previous=None):
+    """目录字段遵循宿主严格 JSON 契约，只有经过包校验的发布资产才能贡献真实摘要。
+
+    若传入经 minisign 验签的 `previous` 基线，已发布且不可变的历史版本直接沿用基线记录，
+    不再用较新的 SDK CLI 重复校验历史包（避免宿主协议移除旧扩展字段后阻塞新版本发布）；
+    新增版本始终执行完整下载与 `kerminal-plugin check` 校验。
+    """
     if type(sequence) is not int or not 1 <= sequence < 2**64:
         raise ValueError("sequence must be a positive u64")
+    previous_plugins = {}
+    previous_versions = {}
+    if previous is not None:
+        for plugin in previous.get("plugins", []):
+            previous_plugins[plugin["id"]] = plugin
+            for published_version in plugin.get("versions", []):
+                previous_versions[(plugin["id"], published_version["version"])] = published_version
     plugins = []
     if media_dir is None:
         media_dir = root / '.local' / 'catalog-media'
@@ -110,6 +142,11 @@ def build_catalog(root, tool, sequence, media_dir=None):
             final_tag = None
             for registration in entry["versions"]:
                 version, tag = registration["version"], registration["tag"]
+                existing = previous_versions.get((plugin_id, version))
+                if existing is not None:
+                    versions.append(copy.deepcopy(existing))
+                    final_tag = tag
+                    continue
                 release = run_json(["gh", "release", "view", tag, "--repo", repo, "--json", "tagName,isDraft,publishedAt,assets"])
                 if release["isDraft"] or release["tagName"] != tag or not release["publishedAt"]:
                     raise ValueError(f"release is unpublished or mismatched: {plugin_id} {tag}")
@@ -167,6 +204,16 @@ def build_catalog(root, tool, sequence, media_dir=None):
                 final_icon = version_icon
                 final_tag = tag
                 versions.append({"version": version, "api": version_api, "published_at": release["publishedAt"], "changelog_url": f"https://github.com/{repo}/releases/tag/{quote(tag, safe='')}", "assets": packed})
+            if identity is None:
+                prev_plugin = previous_plugins[plugin_id]
+                identity = {key: copy.deepcopy(prev_plugin[key]) for key in ("name", "description", "publisher", "permissions")}
+                if prev_plugin.get("icon_url") is not None:
+                    latest_asset = versions[-1]["assets"][0]
+                    asset_name = f"{plugin_id}-{versions[-1]['version']}-{latest_asset['platform']}.kplugin"
+                    icon_dir = temp / plugin_id / "historical-icon"
+                    icon_dir.mkdir(parents=True)
+                    subprocess.run(["gh", "release", "download", final_tag, "--repo", repo, "--pattern", asset_name, "--dir", str(icon_dir)], check=True)
+                    final_icon = _extract_verified_icon(icon_dir / asset_name, latest_asset["sha256"])
             icon_url = store_media(media_dir, MARKET_REPOSITORY, sequence, final_icon, image_extension(final_icon)) if final_icon is not None else None
             if "readme" in entry:
                 # 登记 README 原样发布为内容寻址媒体：它属于插件作者数据，不能
@@ -200,6 +247,7 @@ def main():
     parser.add_argument("--sequence", type=int)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--media-dir", type=Path)
+    parser.add_argument("--previous", type=Path)
     options = parser.parse_args()
     entries = load_registrations(ROOT)
     if options.metadata_only:
@@ -207,7 +255,8 @@ def main():
         return
     if not options.tool or options.sequence is None or not options.output:
         parser.error("full generation requires --tool, --sequence and --output")
-    catalog = build_catalog(ROOT, options.tool, options.sequence, options.media_dir or options.output.parent / "media")
+    previous = json.loads(options.previous.read_text(encoding="utf-8")) if options.previous else None
+    catalog = build_catalog(ROOT, options.tool, options.sequence, options.media_dir or options.output.parent / "media", previous=previous)
     if not catalog["plugins"]:
         raise ValueError("no published plugins; refusing to generate a production catalog")
     options.output.parent.mkdir(parents=True, exist_ok=True)

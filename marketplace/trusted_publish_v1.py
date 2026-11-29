@@ -583,19 +583,20 @@ def compute_sequence(releases, fixed, bootstrap):
     return publication_v1.next_sequence_for(TRACK, fixed, releases, bootstrap)
 
 
-def generate_candidate(data_root, tool, sequence, output_dir):
+def generate_candidate(data_root, tool, sequence, output_dir, *, previous=None):
     """以候选检出的数据为根、用受信生成器产出候选目录与回执。
 
     关键点：build_catalog 接受显式 root 参数，因此受信生成器可以直接指向候选
     检出读取登记数据，而不执行候选检出中的任何代码；资产下载、摘要、清单
-    校验、媒体镜像都在受信代码内完成。产出前先做一次本模块的结构校验，把
-    「受信生成器产出也应满足契约」变成生成侧的自我闭合检查。
+    校验、媒体镜像都在受信代码内完成。若传入已验签基线 `previous`，历史已
+    发布版本沿用不可变记录而不重复执行新版 SDK 协议校验。产出前先做一次本
+    模块的结构校验，把「受信生成器产出也应满足契约」变成生成侧的自我闭合检查。
     """
     generator = _load_generator()
     _checked_u64(sequence, "generation sequence")
     output_dir = Path(output_dir)
     media_dir = output_dir / "media"
-    catalog = generator.build_catalog(Path(data_root), str(tool), sequence, media_dir)
+    catalog = generator.build_catalog(Path(data_root), str(tool), sequence, media_dir, previous=previous)
     if not catalog["plugins"]:
         _fail("no published plugins; refusing to generate a production catalog")
     validate_candidate_structure(catalog)
@@ -779,6 +780,10 @@ def main():
     generate.add_argument("--tool", required=True)
     generate.add_argument("--sequence", required=True, type=int)
     generate.add_argument("--output-dir", required=True, type=Path)
+    generate.add_argument("--fixed", type=Path)
+    generate.add_argument("--fixed-sig", type=Path)
+    generate.add_argument("--pubkey", type=Path)
+    generate.add_argument("--bootstrap", action="store_true")
 
     plan = sub.add_parser("plan")
     plan.add_argument("--receipt", required=True, type=Path)
@@ -804,7 +809,15 @@ def main():
         releases = load_json(options.releases, MAX_RECEIPT_BYTES, "release list")
         print(compute_sequence(releases, fixed, options.bootstrap))
     elif options.command == "generate":
-        generate_candidate(options.data_root, options.tool, options.sequence, options.output_dir)
+        _require_fixed_flag_consistency(parser, options)
+        fixed = None
+        if options.fixed:
+            if options.bootstrap:
+                _fail("bootstrap approval is incompatible with an existing verified baseline")
+            if not options.fixed_sig or not options.pubkey:
+                parser.error("--fixed requires --fixed-sig and --pubkey for signature verification")
+            fixed = load_fixed_verified(options.fixed, options.fixed_sig, options.pubkey)
+        generate_candidate(options.data_root, options.tool, options.sequence, options.output_dir, previous=fixed)
         print(f"generated verified candidate for sequence {options.sequence}")
     else:
         receipt = load_receipt(options.receipt)
