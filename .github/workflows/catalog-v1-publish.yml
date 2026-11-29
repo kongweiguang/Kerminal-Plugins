@@ -250,7 +250,8 @@ jobs:
             --data-root candidate \
             --tool "$RUNNER_TEMP/tool/bin/kerminal-plugin" \
             --sequence "$SEQUENCE" \
-            --output-dir "$RUNNER_TEMP/out"
+            --output-dir "$RUNNER_TEMP/out" \
+            "${fixed_args[@]}"
       # 产物合并为单 artifact（catalog + receipt + media 目录原样，空目录也在
       # 内）：避免按名称拆分后「合法零媒体」在 upload/download 的
       # if-no-files-found 或通配路径处被误拒；安全校验不放松——sign 侧逐字节
