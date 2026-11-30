@@ -1,0 +1,88 @@
+<!-- @author kongweiguang -->
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="288" viewBox="0 0 1200 288"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Kerminal 插件市场签名与发布管线</title>
+  <desc id="desc">三阶段发布流程：作者提交插件登记 PR 并完成格式校验；无密钥 verify 任务下载实际插件包校验清单、摘要与图标；受保护环境 sign 任务经审批后用 minisign 签名并发布不可变快照与固定入口。</desc>
+
+  <!-- Outer Canvas -->
+  <rect x="1" y="1" width="1198" height="286" rx="22" fill="#0f1318" stroke="#2a3340" stroke-width="2"/>
+
+  <!-- Stage 1 -->
+  <g id="stage-1">
+    <rect x="38" y="36" width="342" height="216" rx="16" fill="#161c24" stroke="#2a3340" stroke-width="1.5"/>
+    <rect x="62" y="58" width="54" height="30" rx="8" fill="#19273f" stroke="#2e4d82" stroke-width="1.2"/>
+    <text x="89" y="79" text-anchor="middle" fill="#4f8ff7"
+          font-family='ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace'
+          font-size="16" font-weight="700">01</text>
+    <text x="130" y="80" fill="#edf2f7"
+          font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif'
+          font-size="23" font-weight="700">PR 登记校验</text>
+    <line x1="62" y1="106" x2="356" y2="106" stroke="#2a3340" stroke-width="1"/>
+    <text x="62" y="142" fill="#9ba7b8"
+          font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif'
+          font-size="19">在 plugins/&lt;id&gt;.toml 登记版本</text>
+    <text x="62" y="176" fill="#9ba7b8"
+          font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif'
+          font-size="19">仅提供仓库地址、分类与标签</text>
+    <text x="62" y="210" fill="#9ba7b8"
+          font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif'
+          font-size="19">CI 自动完成格式与规则预检</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <g id="arrow-1-2">
+    <line x1="392" y1="144" x2="418" y2="144" stroke="#4f8ff7" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M411 136 L420 144 L411 152" fill="none" stroke="#4f8ff7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Stage 2 -->
+  <g id="stage-2">
+    <rect x="429" y="36" width="342" height="216" rx="16" fill="#161c24" stroke="#2a3340" stroke-width="1.5"/>
+    <rect x="453" y="58" width="54" height="30" rx="8" fill="#2b2415" stroke="#544420" stroke-width="1.2"/>
+    <text x="480" y="79" text-anchor="middle" fill="#e6b85c"
+          font-family='ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace'
+          font-size="16" font-weight="700">02</text>
+    <text x="521" y="80" fill="#edf2f7"
+          font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif'
+          font-size="23" font-weight="700">无密钥验包</text>
+    <line x1="453" y1="106" x2="747" y2="106" stroke="#2a3340" stroke-width="1"/>
+    <text x="453" y="142" fill="#9ba7b8"
+          font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif'
+          font-size="19">只读下载真实 Release .kplugin</text>
+    <text x="453" y="176" fill="#9ba7b8"
+          font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif'
+          font-size="19">校验清单、SHA-256 与镜像媒体</text>
+    <text x="453" y="210" fill="#9ba7b8"
+          font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif'
+          font-size="19">产出绑定全部输入的构建回执</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <g id="arrow-2-3">
+    <line x1="783" y1="144" x2="809" y2="144" stroke="#3fb97a" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M802 136 L811 144 L802 152" fill="none" stroke="#3fb97a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Stage 3 -->
+  <g id="stage-3">
+    <rect x="820" y="36" width="342" height="216" rx="16" fill="#161c24" stroke="#2a3340" stroke-width="1.5"/>
+    <rect x="844" y="58" width="54" height="30" rx="8" fill="#142a22" stroke="#255240" stroke-width="1.2"/>
+    <text x="871" y="79" text-anchor="middle" fill="#3fb97a"
+          font-family='ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace'
+          font-size="16" font-weight="700">03</text>
+    <text x="912" y="80" fill="#edf2f7"
+          font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif'
+          font-size="23" font-weight="700">受控签名发布</text>
+    <line x1="844" y1="106" x2="1138" y2="106" stroke="#2a3340" stroke-width="1"/>
+    <text x="844" y="142" fill="#9ba7b8"
+          font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif'
+          font-size="19">环境审批后用 minisign 签名</text>
+    <text x="844" y="176" fill="#9ba7b8"
+          font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif'
+          font-size="19">先发不可变快照 catalog-v1-&lt;N&gt;</text>
+    <text x="844" y="210" fill="#9ba7b8"
+          font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif'
+          font-size="19">再更新固定入口并逐字节回读</text>
+  </g>
+</svg>
