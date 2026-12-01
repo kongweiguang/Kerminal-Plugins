@@ -1,0 +1,8 @@
+# @author kongweiguang
+status = "published"
+repository = "https://github.com/kongweiguang/kerminal-plugin-port-inspector"
+categories = ["network"]
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"

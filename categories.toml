@@ -6,3 +6,7 @@ zh-CN = "效率"
 [categories.network]
 en = "Network"
 zh-CN = "网络"
+
+[categories.security]
+en = "Security"
+zh-CN = "安全"
