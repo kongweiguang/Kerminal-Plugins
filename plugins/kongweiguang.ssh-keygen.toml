@@ -1,8 +1,9 @@
 # @author kongweiguang
+# 从首个通过四平台图标字节一致性验证的 Release 开始登记，不回填 CRLF 差异的 v0.1.0。
 status = "published"
 repository = "https://github.com/kongweiguang/kerminal-plugin-ssh-keygen"
 categories = ["security"]
 
 [[versions]]
-version = "0.1.0"
-tag = "v0.1.0"
+version = "0.1.1"
+tag = "v0.1.1"
