@@ -19,7 +19,7 @@
 
 ## 在 Kerminal 中使用
 
-打开 Kerminal，进入 **设置 → 插件 → 市场** 即可浏览、搜索和安装插件；安装、更新、启用、禁用与卸载均在正常重启后生效。
+打开 Kerminal，进入 **设置 → 扩展** 即可浏览、搜索和安装插件；安装、更新、启用、禁用与卸载均在正常重启后生效。
 
 - **当前官方目录（`catalog-v1`）**：固定分发 [catalog.json](https://github.com/kongweiguang/Kerminal-Plugins/releases/download/catalog-v1/catalog.json) 与分离签名 [catalog.json.minisig](https://github.com/kongweiguang/Kerminal-Plugins/releases/download/catalog-v1/catalog.json.minisig)，验签公钥见 [`catalog/v1-publisher.pub`](catalog/v1-publisher.pub)。
 - **不可变版本快照**：每次发布都会保留带递增序列的快照 Release（如 [`catalog-v1-6`](https://github.com/kongweiguang/Kerminal-Plugins/releases/tag/catalog-v1-6)），同时承载该版本的图标与 README 首图镜像。
@@ -33,7 +33,12 @@
 
 | 插件 | ID | 分类 | 最新版本 | 支持平台 | 状态 |
 | --- | --- | --- | --- | --- | --- |
-| [局域网文件传输](https://github.com/kongweiguang/kerminal-plugin-lan-transfer) | `kongweiguang.lan-transfer` | 网络 | `0.1.6` | Windows / Linux / macOS (x64 & arm64) | 已上架（`catalog-v1`） |
+| [局域网文件传输](https://github.com/kongweiguang/kerminal-plugin-lan-transfer) | `kongweiguang.lan-transfer` | 网络 | `0.1.8` | Windows / Linux / macOS (x64 & arm64) | 已上架（`catalog-v1`） |
+| [网络扫描与诊断](https://github.com/kongweiguang/kerminal-plugin-net-scanner) | `kongweiguang.net-scanner` | 网络 | `0.1.2` | Windows / Linux / macOS (x64 & arm64) | 已上架（`catalog-v1`） |
+| [本地网络服务](https://github.com/kongweiguang/kerminal-plugin-net-services) | `kongweiguang.net-services` | 网络 | `0.1.2` | Windows / Linux / macOS (x64 & arm64) | 已上架（`catalog-v1`） |
+| [远程点对点传输](https://github.com/kongweiguang/kerminal-plugin-p2p-transfer) | `kongweiguang.p2p-transfer` | 网络 | `0.1.1` | Windows / Linux / macOS (x64 & arm64) | 已上架（`catalog-v1`） |
+| [端口与进程排查](https://github.com/kongweiguang/kerminal-plugin-port-inspector) | `kongweiguang.port-inspector` | 网络 | `0.1.1` | Windows / Linux / macOS (x64 & arm64) | 已上架（`catalog-v1`） |
+| [SSH 密钥生成器](https://github.com/kongweiguang/kerminal-plugin-ssh-keygen) | `kongweiguang.ssh-keygen` | 安全 | `0.1.2` | Windows / Linux / macOS (x64 & arm64) | 已上架（`catalog-v1`） |
 | [工作台便笺示例](https://github.com/kongweiguang/Kerminal-Plugins/releases/tag/plugin-workbench-v1.0.0) | `example.workbench` | 示例 | `1.0.0` | Windows x64 | 历史示例源（`catalog/`） |
 
 > 仓库中还保留了 `acme.notes`、`kerminal.http-check` 和 `kerminal.file-search` 三个 `pending` 登记占位（见 [`plugins/`](plugins)），待对应插件发布真实 Release 后再进入正式目录。
