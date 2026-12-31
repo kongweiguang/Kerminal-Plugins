@@ -3,7 +3,7 @@ name: Validate marketplace v1
 on:
   pull_request:
     paths:
-      # 验证依赖整个 marketplace 目录：逐个列文件会漏掉新增辅助模块（如 catalog_v2_assets.py、legacy_projection.py）及其测试。
+      # 验证依赖整个 marketplace 目录：逐个列文件容易漏掉辅助模块及其测试。
       - 'marketplace/**'
       - 'plugins/**'
       - 'categories.toml'

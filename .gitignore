@@ -1,12 +1,7 @@
-/target/
 /.local/
-**/target/
-**/node_modules/
-**/staging/
-**/dist/
 *.key
 *.pem
 *.dpapi
-!sdk/examples/workbench-demo/Cargo.lock
 __pycache__/
 *.pyc
+.pytest_cache/

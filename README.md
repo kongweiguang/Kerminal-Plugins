@@ -13,7 +13,7 @@
   <a href="#本地开发与维护">本地开发</a>
 </p>
 
-这里是 [Kerminal](https://github.com/kongweiguang/Kerminal) 官方插件市场仓库，维护已审核插件的登记清单、分类定义、签名发布管线以及早期原生示例与独立 SDK。Kerminal 客户端直接读取本仓库发布的静态签名目录并本地验签，无需 GitHub 登录或搜索 API。
+这里是 [Kerminal](https://github.com/kongweiguang/Kerminal) 官方插件市场仓库，维护已审核插件的登记清单、分类定义与签名发布管线。Kerminal 客户端直接读取本仓库发布的静态签名目录并本地验签，无需 GitHub 登录或搜索 API。
 
 ---
 
@@ -39,9 +39,6 @@
 | [远程点对点传输](https://github.com/kongweiguang/kerminal-plugin-p2p-transfer) | `kongweiguang.p2p-transfer` | 网络 | `0.1.1` | Windows / Linux / macOS (x64 & arm64) | 已上架（`catalog-v1`） |
 | [端口与进程排查](https://github.com/kongweiguang/kerminal-plugin-port-inspector) | `kongweiguang.port-inspector` | 网络 | `0.1.1` | Windows / Linux / macOS (x64 & arm64) | 已上架（`catalog-v1`） |
 | [SSH 密钥生成器](https://github.com/kongweiguang/kerminal-plugin-ssh-keygen) | `kongweiguang.ssh-keygen` | 安全 | `0.1.2` | Windows / Linux / macOS (x64 & arm64) | 已上架（`catalog-v1`） |
-| [工作台便笺示例](https://github.com/kongweiguang/Kerminal-Plugins/releases/tag/plugin-workbench-v1.0.0) | `example.workbench` | 示例 | `1.0.0` | Windows x64 | 历史示例源（`catalog/`） |
-
-> 仓库中还保留了 `acme.notes`、`kerminal.http-check` 和 `kerminal.file-search` 三个 `pending` 登记占位（见 [`plugins/`](plugins)），待对应插件发布真实 Release 后再进入正式目录。
 
 ---
 
@@ -105,16 +102,14 @@ python -m unittest discover -s marketplace/tests -p 'test_*.py'
 | `plugins/` | `catalog-v1` 插件登记清单（`<id>.toml`） |
 | `categories.toml` | 插件市场分类定义（中英文） |
 | `marketplace/` | 目录生成、媒体镜像、签名计划与测试脚本 |
-| `catalog/` | 公钥文件（`v1-publisher.pub`、`publisher.pub`）及历史示例目录快照 |
-| `sdk/` | 独立插件协议、前端 SDK 与 `workbench-demo` 原生示例源码 |
-| `packages/` | 历史官方示例的不可变包镜像（不接收任意插件二进制上传） |
+| `catalog/` | 目录验签公钥（`v1-publisher.pub`）与说明 |
 
 ---
 
 ## 本地开发与维护
 
 <details>
-<summary>展开查看本地候选生成、示例构建与历史目录维护命令</summary>
+<summary>展开查看本地候选生成命令</summary>
 
 ### 本地生成未签名 `catalog-v1` 候选（供审查）
 
@@ -126,29 +121,10 @@ python marketplace/catalog-v1.py --tool C:\path\to\kerminal-plugin.exe --sequenc
 
 > 本地输出仅用于审查，不是正式目录；正式目录的 `sequence` 由发布工作流依据已验签基线单调递增。
 
-### 构建与测试 `sdk/` 与原生示例
-
-需要 Rust 1.98+ 与 Node 22.13+（无需构建桌面应用）：
-
-```powershell
-cargo test --locked --workspace
-npm --prefix sdk/frontend test
-node --test sdk/examples/workbench-demo/build.test.mjs sdk/examples/workbench-demo/web.test.mjs
-cargo test --manifest-path sdk/examples/workbench-demo/Cargo.toml
-cargo build --locked -p kerminal-plugin-tools
-node sdk/examples/workbench-demo/build.mjs --native-only --tool target/debug/kerminal-plugin.exe --out .local/workbench-demo.tar
-```
-
-Linux 下工具路径为 `target/debug/kerminal-plugin`。
-
-### 历史示例目录（`catalog/` 与 `plugins-catalog-v1`）
-
-早期单示例源配置保留在 [`catalog/github-source.json`](catalog/github-source.json) 与 [`catalog/plugins.json`](catalog/plugins.json)，并保留了固定 tag `plugin-workbench-1.0.0-windows-x86_64` 的 Raw 镜像与 [`catalog/provenance.json`](catalog/provenance.json) 溯源记录。已有快照与历史公钥 `catalog/publisher.pub` 保持不动，以便旧版客户端平滑衔接。离线准备或重签旧目录可使用 [`marketplace/prepare-catalog.ps1`](marketplace/prepare-catalog.ps1)。
-
 </details>
 
 ---
 
 ## 开源协议
 
-本仓库中的 SDK、工具与示例源自 [Kerminal](https://github.com/kongweiguang/Kerminal)，基于 **GPL-3.0-or-later** 开源，详见 [LICENSE](LICENSE)。
+本仓库中的脚本与维护工具基于 **GPL-3.0-or-later** 开源，详见 [LICENSE](LICENSE)。
